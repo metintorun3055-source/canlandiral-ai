@@ -1,286 +1,150 @@
+// CANLANDIRAL AI - Magic Hour bağlantısı
+// Gerekli gizli değerler (Cloudflare > Ayarlar > Değişkenler ve sırlar):
+//   MAGIC_HOUR_API_KEY : Magic Hour API anahtarın
+//   ERISIM_KODU        : Siteyi kullanacakların gireceği kod (kredini korur)
 
-<!DOCTYPE html>
-<html lang="tr">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080b15">
-<title>CANLANDIRAL AI | Yapay Zekâ Stüdyosu</title>
-<style>
-*{box-sizing:border-box}
-body{
- margin:0;
- min-height:100vh;
- min-height:100svh;
- padding:18px;
- display:flex;
- align-items:center;
- justify-content:center;
- background:
- radial-gradient(ellipse at 50% 0%,#202c58 0%,transparent 48%),
- #080b15;
- color:#fff;
- font-family:Arial,sans-serif;
+const API = "https://api.magichour.ai/v1";
+const VIDEO_MODEL = "ltx-2.5";
+const VIDEO_RESOLUTION = "480p";
+const IMAGE_MODEL = "z-image-turbo";
+const IMAGE_RESOLUTION = "640px";
+const DURATIONS = [5, 10];
+const FORMATS = ["16:9", "9:16", "1:1"];
+const MAX_PROMPT = 2000;
+const MAX_PHOTO = 10 * 1024 * 1024;
+const PHOTO_TYPES = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/heic": "heic",
+  "image/heif": "heif",
+  "image/avif": "avif",
+};
+
+class UserError extends Error {
+  constructor(message, status = 400) {
+    super(message);
+    this.status = status;
+  }
 }
-.app{width:100%;max-width:650px}
-header{
- display:flex;
- align-items:center;
- justify-content:space-between;
- margin-bottom:18px;
+
+const json = (data, status = 200) =>
+  Response.json(data, { status, headers: { "Cache-Control": "no-store" } });
+
+async function magicHour(env, path, body) {
+  const res = await fetch(API + path, {
+    method: body ? "POST" : "GET",
+    headers: {
+      accept: "application/json",
+      authorization: `Bearer ${env.MAGIC_HOUR_API_KEY}`,
+      ...(body ? { "content-type": "application/json" } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    console.error("Magic Hour hatası", res.status, path, JSON.stringify(data));
+    if (res.status === 401) throw new UserError("Magic Hour API anahtarı geçersiz.", 502);
+    if (res.status === 402) throw new UserError("Magic Hour kredisi yetersiz.", 502);
+    if (res.status === 429) throw new UserError("Çok fazla istek gönderildi. Biraz sonra tekrar dene.", 429);
+    const detail = typeof data.message === "string" ? data.message : `kod ${res.status}`;
+    throw new UserError(`Magic Hour isteği kabul etmedi: ${detail}`, 502);
+  }
+  return data;
 }
-.brand{font-size:19px;font-weight:900;letter-spacing:1px}
-.brand span{color:#9e85ff}
-.status{
- font-size:10px;
- color:#a9f0d0;
- border:1px solid #315b50;
- padding:7px 10px;
- border-radius:30px;
+
+async function uploadPhoto(env, photo) {
+  if (!photo || typeof photo === "string" || !photo.size) throw new UserError("Lütfen önce bir fotoğraf yükle.");
+  const extension = PHOTO_TYPES[photo.type];
+  if (!extension) throw new UserError("Bu fotoğraf türü desteklenmiyor. JPG veya PNG dene.");
+  if (photo.size > MAX_PHOTO) throw new UserError("Fotoğraf en fazla 10 MB olabilir.");
+
+  const { items } = await magicHour(env, "/files/upload-urls", {
+    items: [{ extension, type: "image" }],
+  });
+  const put = await fetch(items[0].upload_url, { method: "PUT", body: await photo.arrayBuffer() });
+  if (!put.ok) throw new UserError("Fotoğraf yüklenemedi. Tekrar dene.", 502);
+  return items[0].file_path;
 }
-.hero{text-align:center;margin-bottom:18px}
-.orb{
- width:92px;height:92px;
- margin:0 auto 12px;
- border-radius:50%;
- background:
- radial-gradient(circle at 35% 30%,#fff 0%,#b9a6ff 9%,#7355ed 30%,#203c9c 62%,#0a1025 78%);
- box-shadow:0 0 28px #7959ff88,0 0 75px #3c64d544;
- position:relative;
+
+async function create(request, env) {
+  const form = await request.formData().catch(() => {
+    throw new UserError("Geçersiz istek.");
+  });
+  const mode = form.get("mode");
+  const prompt = String(form.get("prompt") || "").trim();
+  const format = form.get("format");
+  const duration = Number(form.get("duration"));
+
+  if (!["text", "photo", "image"].includes(mode)) throw new UserError("Geçersiz oluşturma türü.");
+  if (!prompt) throw new UserError("Lütfen hayalini anlatan bir metin yaz.");
+  if (prompt.length > MAX_PROMPT) throw new UserError(`Metin en fazla ${MAX_PROMPT} karakter olabilir.`);
+  if (mode !== "photo" && !FORMATS.includes(format)) throw new UserError("Geçersiz görüntü formatı.");
+  if (mode !== "image" && !DURATIONS.includes(duration)) throw new UserError("Geçersiz video süresi.");
+
+  const name = "CANLANDIRAL AI";
+
+  if (mode === "image") {
+    const job = await magicHour(env, "/ai-image-generator", {
+      name,
+      image_count: 1,
+      model: IMAGE_MODEL,
+      resolution: IMAGE_RESOLUTION,
+      aspect_ratio: format,
+      style: { prompt },
+    });
+    return json({ id: job.id, kind: "image", credits: job.credits_charged });
+  }
+
+  const video = {
+    name,
+    end_seconds: duration,
+    model: VIDEO_MODEL,
+    resolution: VIDEO_RESOLUTION,
+    audio: true,
+    style: { prompt },
+  };
+  const job =
+    mode === "photo"
+      ? await magicHour(env, "/image-to-video", {
+          ...video,
+          assets: { image_file_path: await uploadPhoto(env, form.get("photo")) },
+        })
+      : await magicHour(env, "/text-to-video", { ...video, aspect_ratio: format });
+  return json({ id: job.id, kind: "video", credits: job.credits_charged });
 }
-.orb:after{
- content:"✦";
- position:absolute;
- inset:0;
- display:grid;
- place-items:center;
- font-size:34px;
- color:white;
- text-shadow:0 0 20px white;
+
+async function status(url, env) {
+  const kind = url.searchParams.get("kind");
+  const id = url.searchParams.get("id") || "";
+  if (!["video", "image"].includes(kind) || !/^[\w-]{1,100}$/.test(id)) throw new UserError("Geçersiz istek.");
+  const job = await magicHour(env, `/${kind}-projects/${id}`);
+  return json({
+    status: job.status,
+    url: job.downloads?.[0]?.url || null,
+    error: job.error?.message || null,
+  });
 }
-h1{font-size:clamp(27px,7vw,39px);margin:0 0 8px}
-.hero p{font-size:13px;color:#aab4ca;margin:0}
-.panel{
- background:linear-gradient(145deg,#171e31,#101625);
- border:1px solid #303b57;
- border-radius:19px;
- padding:17px;
- box-shadow:0 18px 55px #0005;
-}
-.label{font-size:13px;font-weight:bold;margin-bottom:9px}
-textarea{
- width:100%;height:88px;
- resize:none;
- border:1px solid #34415e;
- background:#0b1120;
- border-radius:12px;
- padding:13px;
- color:white;
- font:14px Arial;
- outline:none;
-}
-textarea:focus{border-color:#9275ff}
-textarea::placeholder{color:#78849e}
-.modes{
- display:grid;
- grid-template-columns:repeat(3,1fr);
- gap:8px;
- margin-top:13px;
-}
-.mode{
- background:#111a2b;
- border:1px solid #34415b;
- border-radius:11px;
- padding:11px 4px;
- color:#bdc7db;
- font-size:12px;
- cursor:pointer;
-}
-.mode.active{
- background:#34265e;
- border-color:#9576ff;
- color:#fff;
-}
-.mode b{display:block;font-size:19px;margin-bottom:5px}
-.options{
- display:grid;
- grid-template-columns:1fr 1fr;
- gap:9px;
- margin-top:13px;
-}
-select,input[type=file]{
- width:100%;
- padding:11px;
- border-radius:10px;
- background:#0b1120;
- color:white;
- border:1px solid #34415b;
- font-size:12px;
-}
-#photoBox{margin-top:12px}
-.create{
- width:100%;
- border:0;
- border-radius:12px;
- padding:16px;
- margin-top:15px;
- background:linear-gradient(100deg,#7651e8,#397ce9);
- color:white;
- font-weight:bold;
- font-size:15px;
- letter-spacing:.7px;
- cursor:pointer;
- box-shadow:0 7px 25px #6749d955;
-}
-.create:active{transform:scale(.99)}
-#message{
- text-align:center;
- color:#c4b4ff;
- font-size:12px;
- min-height:15px;
- margin-top:10px;
-}
-footer{
- text-align:center;
- font-size:10px;
- color:#6f7b94;
- margin-top:13px;
-}
-[hidden]{display:none!important}
-@media(max-height:760px){
- body{padding:10px}
- .hero{margin-bottom:12px}
- .orb{width:65px;height:65px;margin-bottom:8px}
- .orb:after{font-size:25px}
- h1{font-size:27px}
- .panel{padding:13px}
- textarea{height:65px}
- .mode{padding:8px 3px}
- .mode b{font-size:16px;margin-bottom:3px}
-}
-@media(max-width:380px){
- body{padding:10px}
- .brand{font-size:16px}
- .status{font-size:9px}
- .panel{padding:12px}
- .mode{font-size:10px}
-}
-</style>
-</head>
-<body>
 
-<main class="app">
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
-<header>
- <div class="brand">✦ CANLANDIRAL <span>AI</span></div>
- <div class="status">YARATICI STÜDYO</div>
-</header>
+    try {
+      if (!env.MAGIC_HOUR_API_KEY || !env.ERISIM_KODU) {
+        throw new UserError("Kurulum eksik: MAGIC_HOUR_API_KEY ve ERISIM_KODU Cloudflare'e eklenmeli.", 503);
+      }
+      const code = decodeURIComponent(request.headers.get("x-erisim-kodu") || "");
+      if (code !== env.ERISIM_KODU) throw new UserError("Erişim kodu yanlış.", 401);
 
-<section class="hero">
- <div class="orb"></div>
- <h1>Hayal gücünün sınırı yok.</h1>
- <p>Fikrini yaz. Yapay zekâ onu hayata geçirsin.</p>
-</section>
-
-<section class="panel">
-
- <div class="label">Ne oluşturmak istiyorsun?</div>
-
- <textarea id="prompt" placeholder="Örneğin: Gece İstanbul üzerinde uçan fütüristik bir araba..."></textarea>
-
- <div class="label" style="margin-top:16px">Oluşturma türünü seç</div>
-
- <div class="modes">
-  <button type="button" class="mode active" data-mode="text">
-   <b>🎬</b>Metinden Video
-  </button>
-  <button type="button" class="mode" data-mode="photo">
-   <b>📷</b>Fotoğraftan Video
-  </button>
-  <button type="button" class="mode" data-mode="image">
-   <b>🖼️</b>Görsel Oluştur
-  </button>
- </div>
-
- <div class="options" id="options">
-  <div id="durationBox">
-   <div class="label">Video süresi</div>
-   <select id="duration">
-    <option value="5">5 saniye</option>
-    <option value="10">10 saniye</option>
-    <option value="15">15 saniye</option>
-    <option value="30">30 saniye</option>
-    <option value="60">1 dakika</option>
-    <option value="120">2 dakika</option>
-    <option value="300">5 dakika</option>
-   </select>
-  </div>
-  <div>
-   <div class="label">Görüntü formatı</div>
-   <select id="format">
-    <option value="16:9">Yatay 16:9</option>
-    <option value="9:16">Dikey 9:16</option>
-    <option value="1:1">Kare 1:1</option>
-   </select>
-  </div>
- </div>
-
- <div id="photoBox" hidden>
-  <div class="label">Fotoğrafını yükle</div>
-  <input type="file" id="photo" accept="image/*">
- </div>
-
- <button type="button" class="create" id="create">
-  ✦ HAYALİNİ OLUŞTUR
- </button>
-
- <div id="message" role="status"></div>
-
-</section>
-
-<footer>
- CANLANDIRAL AI · Hayallerine hayat ver.
-</footer>
-
-</main>
-
-<script>
-let selectedMode="text";
-
-const modeButtons=document.querySelectorAll(".mode");
-const durationBox=document.getElementById("durationBox");
-const photoBox=document.getElementById("photoBox");
-const message=document.getElementById("message");
-
-modeButtons.forEach(button=>{
- button.addEventListener("click",()=>{
-  modeButtons.forEach(item=>item.classList.remove("active"));
-  button.classList.add("active");
-
-  selectedMode=button.dataset.mode;
-  durationBox.hidden=selectedMode==="image";
-  photoBox.hidden=selectedMode!=="photo";
-  message.textContent="";
- });
-});
-
-document.getElementById("create").addEventListener("click",()=>{
- const prompt=document.getElementById("prompt").value.trim();
- const photo=document.getElementById("photo").files[0];
-
- if(!prompt){
-  message.textContent="Lütfen hayalini anlatan bir metin yaz.";
-  return;
- }
-
- if(selectedMode==="photo"&&!photo){
-  message.textContent="Lütfen önce bir fotoğraf yükle.";
-  return;
- }
-
- message.textContent="Arayüz hazır. Gerçek yapay zekâ üretim motoru henüz bağlanmadı.";
-});
-</script>
-
-</body>
-</html>
+      if (url.pathname === "/api/create" && request.method === "POST") return await create(request, env);
+      if (url.pathname === "/api/status" && request.method === "GET") return await status(url, env);
+      throw new UserError("Bulunamadı.", 404);
+    } catch (err) {
+      if (err instanceof UserError) return json({ error: err.message }, err.status);
+      console.error(err);
+      return json({ error: "Beklenmeyen bir hata oluştu. Tekrar dene." }, 500);
+    }
+  },
+};
