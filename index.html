@@ -4,103 +4,175 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>CANLANDIRAL AI - Yapay Zeka Stüdyosu</title>
+<title>CANLANDIRAL AI | Hayallerin Sınırı Yok</title>
+<meta name="description" content="Hayallerini yapay zekâ ile görsellere ve videolara dönüştür.">
 <style>
 *{box-sizing:border-box}
+html{scroll-behavior:smooth}
 body{margin:0;background:#080811;color:#fff;font-family:Arial,sans-serif}
-header{height:75px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #29293d;background:#10101c}
-.logo{font-size:24px;font-weight:bold;color:#ad8aff}
-nav a{color:#ccc;text-decoration:none;margin-left:18px;font-size:14px}
-.hero{text-align:center;padding:55px 15px 35px}
-.hero h1{font-size:42px;margin:0 0 15px}
-.hero h1 span{color:#a77bff}
-.hero p{color:#aaa;line-height:1.7}
-.container{max-width:1050px;margin:auto;padding:20px}
-.panel{background:#151522;border:1px solid #343448;border-radius:18px;padding:25px}
-.panel h2{margin-top:0}
-.tabs{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}
-.tabs button{flex:1;min-width:120px;padding:15px;background:#252538;color:#ddd;border:1px solid #45455c;border-radius:10px}
-.tabs button.active{background:#7545d5;color:white}
-label{display:block;margin:20px 0 10px;font-weight:bold}
-textarea{width:100%;height:120px;padding:15px;background:#090914;color:white;border:1px solid #48485e;border-radius:10px;font-size:15px}
-.upload{padding:28px;text-align:center;border:2px dashed #78629e;border-radius:12px;color:#c9b8f4}
-input[type=file]{max-width:100%;margin-top:15px}
-#preview{display:none;max-width:100%;max-height:300px;margin:18px auto 0;border-radius:12px}
-select{width:100%;padding:14px;background:#090914;color:white;border:1px solid #48485e;border-radius:10px}
-.generate{width:100%;padding:18px;margin-top:25px;background:linear-gradient(90deg,#7144d5,#a14cf0);color:white;border:0;border-radius:11px;font-size:18px;font-weight:bold}
-#message{text-align:center;color:#c6aaff;line-height:1.7;margin-top:20px}
-.features{display:grid;grid-template-columns:repeat(2,1fr);gap:15px;margin-top:25px}
-.feature{background:#171727;border:1px solid #343448;border-radius:14px;padding:22px;text-align:center}
-.feature .icon{font-size:32px}
-.feature p{font-size:13px;color:#aaa;line-height:1.6}
-footer{text-align:center;padding:35px;color:#777}
-@media(max-width:600px){header{padding:0 15px}.logo{font-size:19px}nav a{margin-left:8px;font-size:12px}.hero h1{font-size:32px}.features{grid-template-columns:1fr}.panel{padding:17px}}
+a{text-decoration:none;color:inherit}
+header{height:76px;padding:0 6%;display:flex;align-items:center;justify-content:space-between;background:#0b0b15;border-bottom:1px solid #242439;position:sticky;top:0;z-index:10}
+.logo{font-size:23px;font-weight:900;letter-spacing:1px;color:#c5a2ff}
+.logo span{color:white}
+nav{display:flex;gap:27px;color:#c5c5d2;font-size:14px}
+nav a:hover{color:#c5a2ff}
+.login{border:1px solid #7352aa;padding:11px 19px;border-radius:9px;color:#e6d8ff}
+.hero{min-height:620px;padding:100px 18px 65px;text-align:center;position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#39215f 0%,#17102e 35%,#080811 75%)}
+.hero:before{content:"";position:absolute;width:500px;height:500px;border-radius:50%;background:#8b45ff;filter:blur(150px);opacity:.18;left:calc(50% - 250px);top:50px}
+.hero-content{position:relative;max-width:900px;margin:auto}
+.tag{display:inline-block;border:1px solid #7553a9;background:#ffffff0b;padding:10px 18px;border-radius:30px;color:#d7baff;font-size:12px;letter-spacing:2px}
+.hero h1{font-size:clamp(42px,7vw,76px);line-height:1.08;margin:27px 0 18px;font-weight:900;letter-spacing:-3px}
+.hero h1 span{background:linear-gradient(90deg,#d8baff,#9b68ff,#70d9ff);background-clip:text;color:transparent}
+.hero p{max-width:650px;margin:0 auto;color:#b9b5c8;font-size:17px;line-height:1.8}
+.creator{max-width:760px;margin:38px auto 0;padding:17px;background:#171526;border:1px solid #57417a;border-radius:18px;box-shadow:0 20px 80px #0008;text-align:left}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:15px}
+.modes button{background:#252238;color:#c9c1d8;border:0;border-radius:8px;padding:11px 15px;cursor:pointer}
+.modes button.active{background:#7045b9;color:white}
+textarea{width:100%;height:90px;resize:vertical;background:transparent;color:white;border:0;outline:none;font:15px Arial;padding:10px}
+textarea::placeholder{color:#858095}
+.creator-bottom{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #343047;padding-top:14px}
+.upload{color:#c6b4e7;font-size:13px;cursor:pointer}
+.upload input{max-width:145px;font-size:12px}
+.create{background:linear-gradient(100deg,#7945d6,#a34be9);border:0;border-radius:10px;padding:14px 23px;color:white;font-weight:bold;cursor:pointer}
+#notice{font-size:12px;color:#d2baff;text-align:center;padding-top:12px}
+.section{max-width:1150px;margin:auto;padding:75px 22px}
+.section-heading{text-align:center;margin-bottom:35px}
+.eyebrow{color:#b28aff;font-size:12px;letter-spacing:3px}
+.section-heading h2{font-size:34px;margin:12px 0}
+.section-heading p{color:#9995aa;line-height:1.7}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.art{height:270px;border-radius:17px;overflow:hidden;position:relative;border:1px solid #393149;transition:.3s}
+.art:hover{transform:translateY(-6px);border-color:#a77bff}
+.art:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,#080811)}
+.art .art-title{position:absolute;z-index:1;bottom:18px;left:19px;font-size:18px;font-weight:bold}
+.art small{display:block;color:#d5c6ef;font-size:12px;font-weight:normal;margin-top:7px}
+.art1{background:radial-gradient(ellipse at 50% 40%,#f6b5fa,#8b50c6 30%,#19183b 72%)}
+.art2{background:linear-gradient(150deg,#092c43,#237e9a 40%,#e0a1c7 70%,#33234c)}
+.art3{background:radial-gradient(circle at 50% 40%,#ffd17b,#d85c75 28%,#39214f 65%,#090915)}
+.art4{background:linear-gradient(160deg,#162b49,#405f96 40%,#b4d3dd 60%,#23213c)}
+.art5{background:radial-gradient(ellipse at 50% 30%,#b9f1e7,#477b9d 35%,#171a42 75%)}
+.art6{background:linear-gradient(135deg,#351d5d,#9e55c7 45%,#f4a5ba 75%,#25203e)}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:17px}
+.tool{background:linear-gradient(145deg,#1b192b,#11111c);border:1px solid #343047;border-radius:16px;padding:27px;min-height:190px}
+.tool .emoji{font-size:31px}
+.tool h3{margin:18px 0 8px}
+.tool p{color:#a5a1b2;font-size:14px;line-height:1.7}
+.banner{margin:20px auto 75px;max-width:1100px;padding:60px 25px;text-align:center;border:1px solid #60448b;border-radius:22px;background:radial-gradient(ellipse at center,#38205a,#151020 65%,#10101b)}
+.banner h2{font-size:36px;margin:0 0 15px}
+.banner p{color:#c1b7d3;line-height:1.7}
+.banner a{display:inline-block;margin-top:15px;padding:14px 25px;border-radius:10px;background:#8651d5;font-weight:bold}
+footer{border-top:1px solid #292638;padding:35px 20px;text-align:center;color:#888397;font-size:13px;line-height:2}
+@media(max-width:750px){
+header{padding:0 15px;height:66px}
+.logo{font-size:18px}
+nav{gap:12px;font-size:12px}
+.login{padding:9px}
+.hero{padding-top:75px;min-height:auto}
+.hero h1{letter-spacing:-1px}
+.hero p{font-size:15px}
+.gallery{grid-template-columns:repeat(2,1fr);gap:10px}
+.art{height:205px}
+.tools{grid-template-columns:1fr}
+.section{padding:55px 15px}
+.banner{margin:10px 15px 55px}
+.banner h2{font-size:27px}
+}
+@media(max-width:390px){nav a:nth-child(2){display:none}.gallery{grid-template-columns:1fr}.art{height:230px}}
 </style>
 </head>
 <body>
+
 <header>
-<div class="logo">✦ CANLANDIRAL AI</div>
-<nav><a href="#studio">Stüdyo</a><a href="#features">Özellikler</a></nav>
+<a href="#" class="logo">✦ CANLANDIRAL<span> AI</span></a>
+<nav>
+<a href="#kesfet">Keşfet</a>
+<a href="#araclar">Yapay Zekâ</a>
+<a href="#studio">Stüdyo</a>
+</nav>
+<a href="#studio" class="login">Stüdyoya Gir</a>
 </header>
+
 <section class="hero">
-<h1>Hayal Et. <span>Canlandır.</span></h1>
-<p>Yapay zekânın gücüyle fikirlerini videolara ve görsellere dönüştür.<br>Yaratıcılığın yeni adresi.</p>
+<div class="hero-content">
+<div class="tag">✦ YARATICILIĞIN YENİ BOYUTU</div>
+<h1>Hayal et.<br><span>Gerçeğe dönüştür.</span></h1>
+<p>Bir fikir, bir fotoğraf veya birkaç kelime... Hayal gücünü serbest bırak. Geleceğin yaratıcı dünyasına adım at.</p>
+
+<div class="creator" id="studio">
+<div class="modes">
+<button class="active" onclick="setMode(this,'Metinden video')">🎬 Metinden video</button>
+<button onclick="setMode(this,'Fotoğraftan video')">📸 Fotoğraftan video</button>
+<button onclick="setMode(this,'Görsel oluşturma')">✨ Görsel oluştur</button>
+</div>
+<textarea id="prompt" placeholder="Hayalindeki dünyayı anlat... Örneğin: Bulutların üzerinde süzülen fütüristik bir şehir, gün doğumu, sinematik kamera hareketi..."></textarea>
+<div class="creator-bottom">
+<label class="upload">＋ Fotoğraf ekle <input type="file" id="photo" accept="image/*"></label>
+<button class="create" onclick="createRequest()">✦ Hayalimi oluştur</button>
+</div>
+<div id="notice">Yaratıcılığını anlat. İlk fikrini buraya yaz.</div>
+</div>
+</div>
 </section>
-<main class="container" id="studio">
-<div class="panel">
-<h2>✦ Yapay Zekâ Stüdyosu</h2>
-<div class="tabs">
-<button id="videoTab" class="active" onclick="setMode('video')">🎬 Video Oluştur</button>
-<button id="imageTab" onclick="setMode('image')">🖼️ Görsel Oluştur</button>
-<button id="photoTab" onclick="setMode('photo')">✨ Fotoğraf Canlandır</button>
+
+<section class="section" id="kesfet">
+<div class="section-heading">
+<div class="eyebrow">SINIRLARI KEŞFET</div>
+<h2>Hayal gücünden doğan dünyalar</h2>
+<p>Bir fikrin nasıl görünebileceğini keşfet. Sen de kendi hikâyeni oluştur.</p>
 </div>
-<label>Hayalini anlat</label>
-<textarea id="prompt" placeholder="Örneğin: Gün batımında deniz kenarında yürüyen bir kişi, sinematik kamera hareketi..."></textarea>
-<label>Fotoğraf veya görsel yükle</label>
-<div class="upload">
-Fotoğrafını buradan seç
-<br>
-<input type="file" id="photo" accept="image/*">
-<img id="preview" alt="Yüklenen fotoğraf">
+<div class="gallery">
+<div class="art art1"><div class="art-title">Rüya gibi evrenler<small>Fantastik dünyalar</small></div></div>
+<div class="art art2"><div class="art-title">Sinematik yolculuklar<small>Film estetiği</small></div></div>
+<div class="art art3"><div class="art-title">Başka bir gerçeklik<small>Yaratıcı konseptler</small></div></div>
+<div class="art art4"><div class="art-title">Geleceğin şehirleri<small>Fütüristik tasarımlar</small></div></div>
+<div class="art art5"><div class="art-title">Doğanın mucizeleri<small>Hayal gücü ve doğa</small></div></div>
+<div class="art art6"><div class="art-title">Renklerin hikâyesi<small>Sanatsal sahneler</small></div></div>
 </div>
-<label>Üretim kalitesi</label>
-<select id="quality">
-<option>Standart</option>
-<option>Yüksek kalite</option>
-<option>Sinematik</option>
-</select>
-<button class="generate" onclick="generate()">✦ İÇERİĞİ OLUŞTUR</button>
-<div id="message">CANLANDIRAL AI stüdyosuna hoş geldin.</div>
-</div>
-<section id="features" class="features">
-<div class="feature"><div class="icon">🎬</div><h3>Metinden Video</h3><p>Hayalindeki sahneyi tarif et, videoya dönüştür.</p></div>
-<div class="feature"><div class="icon">🖼️</div><h3>Görsel Üretimi</h3><p>Yapay zekâ ile özgün görseller tasarla.</p></div>
-<div class="feature"><div class="icon">✨</div><h3>Fotoğraf Canlandırma</h3><p>Fotoğraflarına hareket kazandır.</p></div>
-<div class="feature"><div class="icon">🎞️</div><h3>Video Stüdyosu</h3><p>Yaratıcı projelerini tek yerde yönet.</p></div>
 </section>
-</main>
-<footer>© 2026 CANLANDIRAL AI | Yapay Zekâ Stüdyosu</footer>
+
+<section class="section" id="araclar">
+<div class="section-heading">
+<div class="eyebrow">YARATICI STÜDYO</div>
+<h2>Tek yerde, sınırsız fikir</h2>
+<p>Fikirlerini farklı yaratıcı üretim biçimleriyle hayata geçireceğin bir stüdyo.</p>
+</div>
+<div class="tools">
+<div class="tool"><div class="emoji">🎬</div><h3>Metinden videoya</h3><p>Kelimelerini sahnelere, hikâyelere ve hareketli görüntülere dönüştürme deneyimi.</p></div>
+<div class="tool"><div class="emoji">📸</div><h3>Fotoğraftan videoya</h3><p>Bir fotoğrafla başla. Hayalindeki hareketi ve atmosferi tarif et.</p></div>
+<div class="tool"><div class="emoji">🪄</div><h3>Yapay zekâ görselleri</h3><p>Hayalindeki karakterleri, mekânları ve özgün sanat eserlerini tasarla.</p></div>
+<div class="tool"><div class="emoji">✨</div><h3>Fotoğraf canlandırma</h3><p>Durağan görüntüler için yeni hareket ve anlatım fikirleri keşfet.</p></div>
+<div class="tool"><div class="emoji">🎞️</div><h3>Yaratıcı video stüdyosu</h3><p>Sahnelerini ve fikirlerini bir araya getireceğin yaratıcı alan.</p></div>
+<div class="tool"><div class="emoji">🌌</div><h3>Hayal gücünü keşfet</h3><p>Alışılmışın dışına çık. Kendi görsel dünyanı tasarlamaya başla.</p></div>
+</div>
+</section>
+
+<section class="banner">
+<h2>Hayallerinin bir sınırı olmak zorunda değil.</h2>
+<p>İlk fikrini yaz. Yaratıcı yolculuğuna CANLANDIRAL AI ile başla.</p>
+<a href="#studio">Şimdi hayal etmeye başla →</a>
+</section>
+
+<footer>
+<strong>✦ CANLANDIRAL AI</strong><br>
+Hayallerin sınırı yok.<br>
+© 2026 CANLANDIRAL AI. Tüm hakları saklıdır.
+</footer>
+
 <script>
-let mode="video";
-function setMode(value){
-mode=value;
-document.getElementById("videoTab").classList.toggle("active",value==="video");
-document.getElementById("imageTab").classList.toggle("active",value==="image");
-document.getElementById("photoTab").classList.toggle("active",value==="photo");
-document.getElementById("message").textContent=value==="video"?"Video oluşturma modu seçildi.":value==="image"?"Görsel oluşturma modu seçildi.":"Fotoğraf canlandırma modu seçildi.";
+let selectedMode="Metinden video";
+function setMode(button,mode){
+selectedMode=mode;
+document.querySelectorAll(".modes button").forEach(b=>b.classList.remove("active"));
+button.classList.add("active");
+document.getElementById("notice").textContent=mode+" modu seçildi. Hayalini anlat.";
 }
-document.getElementById("photo").addEventListener("change",function(){
-const file=this.files[0];
-if(!file)return;
-const preview=document.getElementById("preview");
-preview.src=URL.createObjectURL(file);
-preview.style.display="block";
-});
-function generate(){
+function createRequest(){
 const prompt=document.getElementById("prompt").value.trim();
-const message=document.getElementById("message");
-if(!prompt){message.textContent="Lütfen önce oluşturmak istediğin içeriği anlat.";return;}
-message.textContent="Talebin hazır. Gerçek yapay zekâ üretim motoru henüz bağlanmadı. Bir sonraki aşamada kendi üretim altyapımızı kuracağız.";
+const file=document.getElementById("photo").files[0];
+const notice=document.getElementById("notice");
+if(!prompt){notice.textContent="Önce hayalini birkaç kelimeyle anlat.";return;}
+if(selectedMode==="Fotoğraftan video"&&!file){notice.textContent="Bu mod için önce bir fotoğraf eklemelisin.";return;}
+notice.textContent="Fikrin hazır! Gerçek yapay zekâ üretimi için üretim motorumuzun kurulması gerekiyor. Bu aşamada henüz video veya görsel üretilmiyor.";
 }
 </script>
 </body>
